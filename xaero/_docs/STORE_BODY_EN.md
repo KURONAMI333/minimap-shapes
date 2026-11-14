@@ -1,5 +1,7 @@
 Choose rounded-square, hexagonal, octagonal, horizontal, or vertical shapes for Xaero's Minimap.
 
+**Also available for [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/minimap-shapes-for-journeymap).**
+
 Press **K** to compare the outlines and select one. The choice takes effect immediately and is saved for the next session. Select **Default** to return to Xaero's own shape setting. The custom outline stays fixed on screen while the map rotates according to its heading setting.
 
 The rectangle options crop the shorter axis of the existing map area. Terrain keeps its original proportions; the cropped axis shows less of the surrounding area. On a widescreen display, the rectangle proportions follow the display aspect ratio.

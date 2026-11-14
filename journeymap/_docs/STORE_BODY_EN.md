@@ -1,5 +1,7 @@
 Choose a rounded square, hexagon, or octagon for your JourneyMap minimap.
 
+**Also available for [Xaero's Minimap](https://www.curseforge.com/minecraft/mc-mods/minimap-shapes-for-xaeros-minimap).**
+
 Press **O** to compare the outlines and select one. The choice takes effect immediately and is saved for the next session. Select **Default** to return to JourneyMap's own shape setting. The custom outline stays fixed on screen while map content follows JourneyMap's heading settings.
 
 The shape selector includes small previews beside each choice. It changes the minimap outline and its marker boundary together. JourneyMap's existing shapes remain available through Default.
