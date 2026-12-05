@@ -1,0 +1,108 @@
+// Applied only by core-fabric1201 / xaero-fabric1201 (Fabric Loom, MC 1.20.1).
+// Canonical 1.21.1 code is reused except the two same-name MC API overlays,
+// mirroring gradle/product-forge1201.gradle.
+def product = project.name.substring(0, project.name.lastIndexOf('-'))
+if (!(product in ['core', 'journeymap', 'xaero'])) throw new GradleException("Unknown product: ${product}")
+def mc = '1.20.1'
+group = rootProject.group
+version = rootProject.version
+base.archivesName = "${mod_id}-fabric-${mc}"
+java { toolchain.languageVersion = JavaLanguageVersion.of(17); withSourcesJar() }
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup('maven.modrinth') }
+    }
+    maven { name = 'Sponge'; url = 'https://repo.spongepowered.org/repository/maven-public' }
+    // Loom layered Parchment resolves org.parchmentmc.data from here.
+    exclusiveContent {
+        forRepository {
+            maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
+        }
+        filter { includeGroup('org.parchmentmc.data') }
+    }
+}
+def canonicalSources
+switch (product) {
+    case 'core':
+        canonicalSources = rootProject.fileTree('common/src/main/java') {
+            include 'com/kuronami/minimapshapes/ClientShapes.java'
+            include 'com/kuronami/minimapshapes/Constants.java'
+            include 'com/kuronami/minimapshapes/Shape.java'
+            include 'com/kuronami/minimapshapes/ShapeGeometry.java'
+            include 'com/kuronami/minimapshapes/ShapeSettings.java'
+            include 'com/kuronami/minimapshapes/ShapeTexture.java'
+            exclude 'com/kuronami/minimapshapes/ShapeScreen.java'
+        }
+        tasks.named('processResources', ProcessResources) {
+            from(rootProject.file('core/src/main/resources')) {
+                include 'assets/**'
+                include 'logo.png'
+            }
+        }
+        break
+    case 'xaero':
+        canonicalSources = rootProject.fileTree('xaero/src/main/java') {
+            include '**/*.java'
+            exclude 'com/kuronami/minimapshapes/xaero/XaeroShapeDraw.java'
+        }
+        break
+}
+tasks.named('compileJava', JavaCompile) { source canonicalSources; options.encoding = 'UTF-8'; options.release = 17 }
+tasks.named('sourcesJar', Jar) { from canonicalSources }
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
+    configurations."${variant}".outgoing.capability("${group}:${mod_id}:${version}")
+}
+loom {
+    mixin {
+        defaultRefmapName.set("${mod_id}.refmap.json")
+    }
+    runs {
+        client {
+            client()
+            setConfigName("${mod_name} Fabric 1.20.1 Client")
+            ideConfigGenerated(true)
+            runDir('runs/client')
+        }
+    }
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${mc}:2023.09.03@zip")
+    }
+    modImplementation 'net.fabricmc:fabric-loader:0.16.5'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.2+1.20.1'
+    if (product != 'core') {
+        compileOnly(project(':core-fabric1201')) {
+            capabilities { requireCapability("${group}:minimapshapes_core") }
+        }
+    }
+    if (product == 'xaero') {
+        compileOnly 'maven.modrinth:xaeros-minimap:fabric-1.20.1-26.6.0'
+    }
+    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+    annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+}
+tasks.named('processResources', ProcessResources) {
+    def props = [version: project.version, group: project.group, mod_id: mod_id, mod_name: mod_name,
+                 mod_author: 'KURONAMI333', license: license, description: project.description,
+                 minecraft_version: mc, java_version: '17', fabric_loader_min_version: '0.15',
+                 credits: '']
+    inputs.properties(props)
+    filesMatching(['fabric.mod.json', '*.mixins.json', 'pack.mcmeta']) { expand(props) }
+}
+tasks.named('jar', Jar) {
+    from(licenseFile) { rename { "LICENSE_${mod_id}" } }
+    manifest {
+        attributes('Implementation-Title': mod_name, 'Implementation-Version': project.version,
+                'Implementation-Vendor': 'KURONAMI333', 'Built-On-Minecraft': mc)
+    }
+}
+tasks.named('sourcesJar', Jar) {
+    from(licenseFile) { rename { "LICENSE_${mod_id}" } }
+}

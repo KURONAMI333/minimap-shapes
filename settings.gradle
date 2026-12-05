@@ -55,7 +55,8 @@ rootProject.name = 'minimap-shapes-suite'
 include('core-fabric', 'core-neoforge',
         'journeymap-fabric', 'journeymap-neoforge',
         'xaero-fabric', 'xaero-neoforge',
-        'core-forge1201', 'journeymap-forge1201', 'xaero-forge1201')
+        'core-forge1201', 'journeymap-forge1201', 'xaero-forge1201',
+        'core-fabric1201', 'xaero-fabric1201')
 project(':core-fabric').projectDir = file('core/fabric')
 project(':core-neoforge').projectDir = file('core/neoforge')
 project(':journeymap-fabric').projectDir = file('journeymap/fabric')
@@ -66,3 +67,6 @@ project(':xaero-neoforge').projectDir = file('xaero/neoforge')
 project(':core-forge1201').projectDir = file('core/forge1201')
 project(':journeymap-forge1201').projectDir = file('journeymap/forge1201')
 project(':xaero-forge1201').projectDir = file('xaero/forge1201')
+
+project(':core-fabric1201').projectDir = file('core/fabric1201')
+project(':xaero-fabric1201').projectDir = file('xaero/fabric1201')
