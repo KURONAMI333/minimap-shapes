@@ -1,0 +1,15 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.142' apply false
+}
+
+allprojects {
+    version = mod_version
+    group = mod_group_id
+    repositories {
+        maven {
+            name = 'Modrinth'
+            url = 'https://api.modrinth.com/maven'
+            content { includeGroup 'maven.modrinth' }
+        }
+    }
+}

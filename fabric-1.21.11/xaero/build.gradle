@@ -1,0 +1,109 @@
+plugins {
+    id 'fabric-loom'
+}
+
+def mod_id = 'minimapshapes_xaero'
+def mod_name = "Minimap Shapes for Xaero's Minimap"
+def mod_description = "Adds rounded-square, hexagonal, octagonal, horizontal, and vertical shapes to Xaero's Minimap."
+
+base {
+    archivesName = mod_id
+}
+
+configurations {
+    xaeroBundle
+}
+
+def xaeroLib = files(provider {
+    zipTree(configurations.xaeroBundle.singleFile).matching {
+        include 'META-INF/jars/xaerolib-*.jar'
+        include 'META-INF/jarjar/xaerolib-*.jar'
+    }.files
+})
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+
+    compileOnly project(path: ':core', configuration: 'namedElements')
+    modCompileOnly "maven.modrinth:xaeros-minimap:${xaeros_minimap_version}"
+    xaeroBundle "maven.modrinth:xaeros-minimap:${xaeros_minimap_version}"
+    modCompileOnly xaeroLib
+
+    runtimeOnly project(path: ':core', configuration: 'namedElements')
+    modRuntimeOnly "maven.modrinth:xaeros-minimap:${xaeros_minimap_version}"
+    modRuntimeOnly xaeroLib
+}
+
+sourceSets.main.java.setSrcDirs([])
+
+def sources = files(
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/XaeroViewport.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/XaeroRectangleFrame.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/mixin/XaeroOverMapMixin.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/mixin/XaeroFboMixin.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/mixin/XaeroSafeModeMixin.java',
+        '../../ports/shared/xaero-mixin-modern/com/kuronami/minimapshapes/xaero/mixin/XaeroRendererMixin.java',
+        '../../ports/shared/xaero-draw-12111-2612/com/kuronami/minimapshapes/xaero/mixin/XaeroHelperMixin.java',
+        '../../ports/shared/xaero-draw-12111-2612/com/kuronami/minimapshapes/xaero/XaeroShapeDraw.java',
+        'src/main/java/com/kuronami/minimapshapes/xaero/XaeroFabric.java')
+tasks.named('compileJava', JavaCompile).configure {
+    source(sources)
+}
+
+def expandProps = [
+        version: mod_version,
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_description: mod_description,
+        mod_author: mod_author,
+        license: 'All Rights Reserved',
+        minecraft_version: minecraft_version,
+        fabric_loader_min_version: fabric_loader_min_version,
+        java_version: java_version
+]
+
+processResources {
+    from(file('../../ports/shared/xaero-lang-modern'))
+    from(file('../../xaero/fabric/src/main/resources/logo.png'))
+    inputs.properties(expandProps)
+    filesMatching('fabric.mod.json') {
+        expand(expandProps)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+loom {
+    mixin {
+        useLegacyMixinAp = false
+    }
+    runs {
+        client {
+            client()
+            runDir('runs/client')
+        }
+    }
+}
+
+def licenseFile = file('../../LICENSE')
+tasks.named('jar', Jar).configure {
+    inputs.file(licenseFile)
+    from(licenseFile) {
+        rename { "LICENSE_${mod_id}" }
+    }
+}
+
+tasks.named('remapJar').configure {
+    archiveFileName = "${mod_id}-fabric-${minecraft_version}-${mod_version}.jar"
+}

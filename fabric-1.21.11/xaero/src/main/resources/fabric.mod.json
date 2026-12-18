@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_author}"],
+  "license": "${license}",
+  "icon": "logo.png",
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/minimap-shapes-for-xaeros-minimap",
+    "sources": "https://github.com/KURONAMI333/minimap-shapes",
+    "issues": "https://www.curseforge.com/minecraft/mc-mods/minimap-shapes-for-xaeros-minimap/comments"
+  },
+  "environment": "client",
+  "entrypoints": {"client": ["com.kuronami.minimapshapes.xaero.XaeroFabric"]},
+  "mixins": ["${mod_id}.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_min_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_version}",
+    "minimapshapes_core": ">=0.1.0 <0.2.0",
+    "xaerominimap": ">=26.5.0 <26.7.0"
+  }
+}

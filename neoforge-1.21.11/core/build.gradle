@@ -1,0 +1,76 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+def mod_id = 'minimapshapes_core'
+def mod_name = 'Minimap Shapes Core'
+def mod_description = 'Shape selection, previews, and geometry shared by the minimap shape add-ons.'
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.java.setSrcDirs([])
+
+def sources = files(
+        fileTree('../../common/src/main/java') {
+            include 'com/kuronami/minimapshapes/Constants.java'
+            include 'com/kuronami/minimapshapes/Shape.java'
+            include 'com/kuronami/minimapshapes/ShapeGeometry.java'
+            include 'com/kuronami/minimapshapes/ShapeSettings.java'
+            include 'com/kuronami/minimapshapes/ClientShapes.java'
+        },
+        files(
+                '../../ports/shared/core-modern/com/kuronami/minimapshapes/ShapeTexture.java',
+                '../../ports/shared/core-screen-12111/com/kuronami/minimapshapes/ShapeScreen.java',
+                '../../core/neoforge/src/main/java/com/kuronami/minimapshapes/CoreNeoForge.java'))
+tasks.named('compileJava', JavaCompile).configure {
+    source(sources)
+}
+
+sourceSets.main.resources.srcDir(file('../../core/src/main/resources'))
+
+def expandProps = [
+        version: mod_version,
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_description: mod_description,
+        mod_author: mod_author,
+        license: 'MIT',
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neo_version,
+        loader_version_range: loader_version_range
+]
+
+processResources {
+    exclude 'pack.mcmeta'
+    inputs.properties(expandProps)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(expandProps)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+def licenseFile = file('../../core/LICENSE')
+tasks.named('jar', Jar).configure {
+    archiveFileName = "${mod_id}-neoforge-${minecraft_version}-${mod_version}.jar"
+    inputs.file(licenseFile)
+    from(licenseFile) {
+        rename { "LICENSE_${mod_id}" }
+    }
+}

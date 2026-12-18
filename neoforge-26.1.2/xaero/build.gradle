@@ -1,0 +1,105 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+def mod_id = 'minimapshapes_xaero'
+def mod_name = "Minimap Shapes for Xaero's Minimap"
+def mod_description = "Adds rounded-square, hexagonal, octagonal, horizontal, and vertical shapes to Xaero's Minimap."
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+configurations {
+    xaeroBundle
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+def xaeroLib = files(provider {
+    zipTree(configurations.xaeroBundle.singleFile).matching {
+        include 'META-INF/jars/xaerolib-*.jar'
+        include 'META-INF/jarjar/xaerolib-*.jar'
+    }.files
+})
+
+evaluationDependsOn(':core')
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+        "minimapshapes_core" {
+            sourceSet(project(':core').sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    compileOnly project(':core')
+    compileOnly "maven.modrinth:xaeros-minimap:${xaeros_minimap_version}"
+    xaeroBundle "maven.modrinth:xaeros-minimap:${xaeros_minimap_version}"
+    compileOnly xaeroLib
+
+    localRuntime project(':core')
+    localRuntime "maven.modrinth:xaeros-minimap:${xaeros_minimap_version}"
+}
+
+sourceSets.main.java.setSrcDirs([])
+
+def sources = files(
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/XaeroViewport.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/XaeroRectangleFrame.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/mixin/XaeroOverMapMixin.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/mixin/XaeroFboMixin.java',
+        '../../xaero/src/main/java/com/kuronami/minimapshapes/xaero/mixin/XaeroSafeModeMixin.java',
+        '../../ports/shared/xaero-mixin-modern/com/kuronami/minimapshapes/xaero/mixin/XaeroRendererMixin.java',
+        '../../ports/shared/xaero-draw-12111-2612/com/kuronami/minimapshapes/xaero/mixin/XaeroHelperMixin.java',
+        '../../ports/shared/xaero-draw-12111-2612/com/kuronami/minimapshapes/xaero/XaeroShapeDraw.java',
+        'src/main/java/com/kuronami/minimapshapes/xaero/XaeroNeoForge.java')
+tasks.named('compileJava', JavaCompile).configure {
+    source(sources)
+}
+
+def expandProps = [
+        version: mod_version,
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_description: mod_description,
+        mod_author: mod_author,
+        license: 'All Rights Reserved',
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neo_version,
+        loader_version_range: loader_version_range
+]
+
+processResources {
+    from(file('../../ports/shared/xaero-lang-modern'))
+    from(file('../../xaero/neoforge/src/main/resources/logo.png'))
+    inputs.properties(expandProps)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(expandProps)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+def licenseFile = file('../../LICENSE')
+tasks.named('jar', Jar).configure {
+    archiveFileName = "${mod_id}-neoforge-${minecraft_version}-${mod_version}.jar"
+    inputs.file(licenseFile)
+    from(licenseFile) {
+        rename { "LICENSE_${mod_id}" }
+    }
+}
