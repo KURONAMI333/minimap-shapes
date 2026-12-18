@@ -22,6 +22,9 @@ subprojects {
             journeymap: 'Adds rounded-square, hexagonal, and octagonal JourneyMap minimaps.',
             xaero: "Adds rounded-square, hexagonal, octagonal, horizontal, and vertical shapes to Xaero's Minimap."
     ]
+    if (product == 'journeymap') {
+        version = rootProject.property('journeymap_version')
+    }
     ext.mod_id = productIds[product]
     ext.mod_name = productNames[product]
     ext.license = product == 'core' ? 'MIT' : 'All Rights Reserved'

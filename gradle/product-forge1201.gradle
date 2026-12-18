@@ -4,7 +4,7 @@ if (!(product in ['core', 'journeymap', 'xaero'])) throw new GradleException("Un
 def mc = '1.20.1'
 def forge = '47.4.13'
 group = rootProject.group
-version = rootProject.version
+version = (product == 'journeymap' ? rootProject.property('journeymap_version') : rootProject.version)
 base.archivesName = "${mod_id}-forge-${mc}"
 java { toolchain.languageVersion = JavaLanguageVersion.of(17); withSourcesJar() }
 // Forge 47.4.13 and both host jars do not bundle MixinExtras; JM's injector needs it.

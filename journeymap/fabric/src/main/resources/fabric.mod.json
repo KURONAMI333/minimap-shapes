@@ -19,7 +19,7 @@
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}",
-    "minimapshapes_core": "${version}",
-    "journeymap": "1.21.1-6.0.9"
+    "minimapshapes_core": ">=0.1.0 <0.2.0",
+    "journeymap": ">=1.21.1-6.0.9 <1.21.1-7.0.0"
   }
 }

@@ -13,7 +13,7 @@ description = '''${description}'''
 [[dependencies.${mod_id}]]
 modId = "forge"
 mandatory = true
-versionRange = "[47.4.13,)"
+versionRange = "[47.4,)"
 ordering = "NONE"
 side = "CLIENT"
 [[dependencies.${mod_id}]]
@@ -25,12 +25,12 @@ side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "minimapshapes_core"
 mandatory = true
-versionRange = "[${version}]"
+versionRange = "[0.1.0,0.2.0)"
 ordering = "AFTER"
 side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "journeymap"
 mandatory = true
-versionRange = "[1.20.1-6.0.7]"
+versionRange = "[1.20.1-6.0.7,1.20.1-7.0.0)"
 ordering = "AFTER"
 side = "CLIENT"

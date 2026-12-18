@@ -14,7 +14,7 @@ config = "${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neoforge_version},)"
+versionRange = "[21.1,)"
 ordering = "NONE"
 side = "CLIENT"
 [[dependencies.${mod_id}]]
@@ -26,12 +26,12 @@ side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "minimapshapes_core"
 type = "required"
-versionRange = "[${version}]"
+versionRange = "[0.1.0,0.2.0)"
 ordering = "AFTER"
 side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "journeymap"
 type = "required"
-versionRange = "[1.21.1-6.0.9]"
+versionRange = "[1.21.1-6.0.9,1.21.1-7.0.0)"
 ordering = "AFTER"
 side = "CLIENT"
